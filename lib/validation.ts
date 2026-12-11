@@ -19,18 +19,21 @@ export const ConfidentialityLevelEnum = z.enum(['STANDARD', 'CONFIDENTIAL', 'RES
 export const ActionStatusEnum = z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])
 export const FollowUpStatusEnum = z.enum(['PENDING', 'OVERDUE', 'COMPLETED', 'CANCELLED'])
 
+// Emails are stored and looked up in lowercase, so a staff member can sign in however they type it.
+const emailField = (message?: string) => z.string().trim().toLowerCase().email(message)
+
 // User schemas
 export const createUserSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255),
   staffIdentifier: z.string().min(1, 'Staff identifier is required').max(50),
-  email: z.string().email('Invalid email address'),
+  email: emailField('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   role: RoleEnum,
 })
 
 export const updateUserSchema = z.object({
   name: z.string().min(1).max(255).optional(),
-  email: z.string().email().optional(),
+  email: emailField().optional(),
   role: RoleEnum.optional(),
 })
 
@@ -39,7 +42,7 @@ export const updateUserStatusSchema = z.object({
 })
 
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: emailField('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 })
 

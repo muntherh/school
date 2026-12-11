@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   createUserSchema,
+  updateUserSchema,
   loginSchema,
   createStudentSchema,
   createCaseSchema,
@@ -83,6 +84,28 @@ describe('Validation Schemas', () => {
         password: '',
       }
       expect(() => loginSchema.parse(data)).toThrow(ZodError)
+    })
+
+    it('should lowercase and trim the email so sign-in ignores letter case', () => {
+      const result = loginSchema.parse({ email: '  John@Example.COM ', password: 'password123' })
+      expect(result.email).toBe('john@example.com')
+    })
+  })
+
+  describe('email normalization on user records', () => {
+    it('should store new users with a lowercase email', () => {
+      const result = createUserSchema.parse({
+        name: 'John Doe',
+        staffIdentifier: 'T001',
+        email: 'John.Doe@School.org',
+        password: 'password123',
+        role: 'TEACHER',
+      })
+      expect(result.email).toBe('john.doe@school.org')
+    })
+
+    it('should lowercase an updated email', () => {
+      expect(updateUserSchema.parse({ email: 'New@School.org' }).email).toBe('new@school.org')
     })
   })
 
